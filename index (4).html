@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring Terpadu PPTQ Al-Ihsan Klaten</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#e9f3ec;margin:0;color:#12261b}
+.hide{display:none!important}.err{color:#b91c1c;font-size:14px}.ok{color:#047857;font-size:14px}
+/* LOGIN seperti foto 3 */
+#loginPage{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.loginKiri{background:linear-gradient(160deg,#047857,#064e3b);color:#fff;padding:48px 36px;display:flex;flex-direction:column;justify-content:center}
+.loginKiri .logo{width:54px;height:54px;border:2px solid #d4af37;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:22px}
+.loginKiri .arab{font-size:26px;margin-bottom:14px}
+.loginKiri h1{font-size:30px;margin:0 0 10px;line-height:1.2}
+.loginKiri p{opacity:.85;line-height:1.6}
+.loginKanan{padding:36px 22px;display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;margin:auto}
+@media(max-width:760px){#loginPage{grid-template-columns:1fr}.loginKiri{padding:30px 24px}.loginKiri h1{font-size:24px}}
+.card{background:#fff;border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 2px 14px #064e3b14}
+.card h3{margin:0 0 4px}.card p{color:#5b6b62;font-size:14px}
+label{font-size:12px;font-weight:700;letter-spacing:.06em;color:#476355;text-transform:uppercase}
+input,select,textarea{width:100%;padding:13px;margin:6px 0 14px;border-radius:12px;border:1px solid #d5e5da;font-size:16px;background:#fbfefc}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#059669;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+button.abu{background:#e7efe9;color:#123}button.merah{background:#fee2e2;color:#b91c1c}
+button.kecil{width:auto;padding:8px 12px;font-size:13px}
+.divider{text-align:center;color:#8aa396;font-size:12px;letter-spacing:2px;margin:14px 0 2px}
+/* APP seperti foto 2 */
+.topbar{display:flex;align-items:center;gap:12px;padding:16px 18px 6px;max-width:900px;margin:auto}
+.topbar .ikon{width:44px;height:44px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.topbar h2{margin:0;font-size:20px}.topbar small{color:#5b6b62}
+.topbar .sp{flex:1}.topbar .btn{width:42px;height:42px;border-radius:12px;background:#fff;border:1px solid #dcebe1;font-size:18px;padding:0;color:#123;position:relative}
+.badgeN{position:absolute;top:-6px;right:-6px;background:#d4af37;color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center}
+.wrap{max-width:900px;margin:auto;padding:10px 16px 110px}
+.hero{background:linear-gradient(120deg,#065f46,#059669);color:#fff;border-radius:20px;padding:22px;margin:12px 0}
+.hero .arab{font-size:24px}.hero .tgl{opacity:.9;margin:8px 0 18px;font-size:14px}
+.heroGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.heroGrid span{font-size:11px;letter-spacing:.05em;opacity:.85;display:block}
+.heroGrid b{font-size:clamp(17px,4.5vw,26px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
+.stat{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 14px #064e3b10}
+.stat .si{width:38px;height:38px;border-radius:12px;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.stat .si.kuning{background:#fef3c7}
+.stat span{font-size:12px;letter-spacing:.05em;color:#476355;font-weight:600}
+.stat b{font-size:26px;display:block;margin:6px 0 2px}
+.stat small{color:#7a8b80}
+.item{padding:13px 0;border-bottom:1px solid #edf3ef}.item small{color:#667}
+.pill{background:#fef3c7;color:#92400e;border-radius:20px;padding:2px 9px;font-size:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#064e3b;display:flex;overflow-x:auto;z-index:9}
+nav button{background:none;color:#cfe3d7;border-radius:0;font-size:11px;padding:10px 14px;white-space:nowrap;width:auto}
+nav button.aktif{color:#fff;background:#ffffff22}
+nav button .ni{display:block;font-size:19px;margin-bottom:2px}
+body.gelap{background:#0c1a13;color:#e6f2ea}body.gelap .card,body.gelap .stat{background:#14301f;color:#e6f2ea}
+.kartuSantri{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 14px #064e3b10;cursor:pointer;border:1px solid #e2efe6}
+.kartuSantri:active{transform:scale(.98)}
+.kartuSantri .avatar{width:52px;height:52px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin-bottom:10px}
+.kartuSantri b{font-size:17px}.kartuSantri small{color:#667;display:block;margin-top:3px}
+.cekSantri{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #d5e5da;border-radius:12px;margin:7px 0;background:#fbfefc;text-transform:none;letter-spacing:0;font-size:15px;color:#12261b}
+.cekSantri input{width:22px;height:22px;margin:0}
+.tblWrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th{background:#065f46;color:#fff;text-align:left;padding:10px}td{padding:10px;border-bottom:1px solid #e5efe8;vertical-align:top}
+tr:nth-child(even) td{background:#f4faf6}
+.poinPlus{color:#047857;font-weight:800}.poinMinus{color:#b91c1c;font-weight:800}
+.barisPoin{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #d5e5da;border-radius:12px;margin:7px 0;background:#fbfefc}
+.barisPoin input[type=checkbox]{width:22px;height:22px;margin:0;flex:none}
+.barisPoin .nama{flex:1}.barisPoin button{width:40px;height:40px;padding:0;border-radius:10px;background:#e7efe9;color:#123;flex:none}
+.btnTambah{width:46px;height:46px;border-radius:50%;font-size:26px;line-height:1;padding:0}
+body.gelap input,body.gelap select,body.gelap textarea{background:#0f2819;color:#fff;border-color:#24513a}
+</style></head><body>
+
+<div id="loginPage">
+ <div class="loginKiri">
+  <div class="logo">📖</div>
+  <div class="arab">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</div>
+  <h1>Monitoring Terpadu<br>PPTQ Al-Ihsan Klaten</h1>
+  <p>Tahfidz, amaliyah, kedisiplinan, dan sangu santri dalam satu aplikasi untuk pengurus pondok dan wali santri.</p>
+ </div>
+ <div class="loginKanan">
+  <div class="card">
+   <h3>🛡️ Admin</h3>
+   <label>Email Admin</label>
+   <input id="email" type="email" value="pptqalihsan2@gmail.com" autocomplete="username">
+   <label>Kata Sandi</label>
+   <input id="password" type="password" placeholder="Kata sandi Admin" autocomplete="current-password">
+   <button onclick="loginAdmin()">🔑 Masuk sebagai Admin</button>
+   <p class="err" id="loginErr"></p>
+  </div>
+  <div class="divider">WALI SANTRI</div>
+  <div class="card">
+   <h3>🤍 Wali Santri</h3>
+   <label>Kode Akses Wali</label>
+   <input id="kodeWali" placeholder="ALI-XXXXXX" style="text-transform:uppercase">
+   <button onclick="loginWali()">🔑 Masuk sebagai Wali</button>
+   <p class="err" id="waliErr"></p>
+  </div>
+ </div>
+</div>
+
+<div id="appPage" class="hide">
+ <div class="topbar">
+  <div class="ikon">📖</div>
+  <div><h2 id="judulHalaman">Dashboard</h2><small id="who">Admin Pondok · Admin</small></div>
+  <div class="sp"></div>
+  <button class="btn" onclick="document.body.classList.toggle('gelap')">🌙</button>
+  <button class="btn" onclick="tampil('notif')">🔔<span class="badgeN" id="jmlNotif">0</span></button>
+  <button class="btn" onclick="logout()">↪</button>
+ </div>
+ <div class="wrap" id="content"></div>
+ <nav id="nav"></nav>
+</div>
+
+<script>
+const sb=supabase.createClient("https://mryemrtxftvndhdarrbz.supabase.co","sb_publishable_yGg7MxwiOZwCrBjdryIpqA_05aRY9Gr");
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+let santri=[],setoran=[],waliAktif=null;
+const simpan=(k,v)=>localStorage.setItem("pptq_"+k,JSON.stringify(v));
+const ambil=k=>JSON.parse(localStorage.getItem("pptq_"+k)||"[]");
+let amaliyah=ambil("amaliyah");
+let poinAmaliyah=ambil("poinAmaliyah").length?ambil("poinAmaliyah"):[
+ {nama:"Shalat berjamaah tepat waktu",poin:5},{nama:"Dzikir / wirid lengkap",poin:3},
+ {nama:"Membantu teman",poin:3},{nama:"Terlambat shalat",poin:-3},{nama:"Tidak ikut dzikir",poin:-2}];
+let poinMajelis=ambil("poinMajelis").length?ambil("poinMajelis"):[
+ {nama:"Gojek",poin:-2},{nama:"Tidak fokus",poin:-2},
+ {nama:"Sungguh-sungguh",poin:5},{nama:"Aktif bertanya / menjawab",poin:3},{nama:"Mengantuk",poin:-2}];,sangu=ambil("sangu"),kas=ambil("kas"),syahriah=ambil("syahriah"),utang=ambil("utang"),kodewali=ambil("kodewali"),notif=ambil("notif");
+
+async function loginAdmin(){
+ $("loginErr").textContent="";
+ const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){$("loginErr").textContent="Gagal masuk: "+error.message;return;}
+ masukApp();
+}
+function loginWali(){
+ const kode=$("kodeWali").value.trim().toUpperCase();
+ const w=kodewali.find(x=>x.kode===kode);
+ if(!w){$("waliErr").textContent="Kode tidak ditemukan. Minta kode ke Admin.";return;}
+ waliAktif=w;localStorage.setItem("pptq_wali_aktif",JSON.stringify(w));masukApp(true);
+}
+function idAnakWali(w){return w?(w.santri_ids&&w.santri_ids.length?w.santri_ids:[w.santri_id]):[];}
+async function masukApp(wali){
+ $("loginPage").classList.add("hide");$("appPage").classList.remove("hide");
+ $("who").textContent=wali?"Wali Santri":"Admin Pondok · Admin";
+ buatNav(wali);await muat();tampil("dashboard");
+}
+async function logout(){await sb.auth.signOut();localStorage.removeItem("pptq_wali_aktif");location.reload();}
+async function muat(){
+ let r=await sb.from("santri").select("*").order("nama");santri=r.error?[]:r.data;
+ r=await sb.from("tahfidz_records").select("*,santri(nama)").order("created_at",{ascending:false});setoran=r.error?[]:r.data;
+ $("jmlNotif").textContent=notif.length;
+}
+const MENU=[["dashboard","▦","Dashboard"],["santri","👥","Data Santri"],["tahfidz","📖","Tahfidz"],["amaliyah","✨","Amaliyah"],["sangu","👛","Sangu Santri"],["kas","🏛️","Kas"],["rekap","◔","Rekap"],["kodewali","🔑","Kode Wali"],["syahriah","💵","Syahriah"],["utang","🧾","Utang/Piutang"],["notif","🔔","Notifikasi"],["laporan","📄","Laporan"]];
+function buatNav(wali){
+ const m=wali?MENU.filter(x=>["dashboard","tahfidz","amaliyah","sangu"].includes(x[0])):MENU;
+ $("nav").innerHTML=m.map(x=>`<button id="nav-${x[0]}" onclick="tampil('${x[0]}')"><span class="ni">${x[1]}</span>${x[2]}</button>`).join("");
+}
+function tampil(h){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("aktif"));
+ const nb=$("nav-"+h);if(nb)nb.classList.add("aktif");
+ $("judulHalaman").textContent=(MENU.find(x=>x[0]===h)||["","","Dashboard"])[2];
+ ({dashboard:vDashboard,santri:vSantri,tahfidz:vTahfidz,amaliyah:vAmaliyah,sangu:vSangu,kas:vKas,rekap:vRekap,kodewali:vKodeWali,syahriah:vSyahriah,utang:vUtang,notif:vNotif,laporan:vLaporan}[h]||vDashboard)();
+ window.scrollTo(0,0);
+}
+const total=(arr,f)=>arr.reduce((a,x)=>a+Number(f(x)||0),0);
+const opsi=()=>santri.map(s=>`<option value="${s.id}">${s.nama}</option>`).join("");
+const namaSantri=id=>(santri.find(s=>s.id==id)||{}).nama||"-";
+
+function vDashboard(){
+ if(waliAktif){
+  const anak=santri.filter(x=>idAnakWali(waliAktif).includes(x.id));
+  $("content").innerHTML=`<div class="hero"><div class="arab">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</div><div class="tgl">${waliAktif.nama}</div>
+  <p style="margin:0;opacity:.9">Klik kartu anak untuk melihat riwayat tahfidz, amaliyah, dan sangu.</p></div>
+  <div class="grid">${anak.map(kartuSantriHTML).join("")||"<p>Belum ada santri terhubung.</p>"}</div>`;
+  return;
+ }
+ const tgl=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const totalKas=total(kas,x=>x.jenis==="masuk"?x.nominal:-x.nominal);
+ const totalSyah=total(syahriah,x=>x.nominal);
+ const saldoSangu=total(sangu,x=>x.jenis==="titip"||x.jenis==="tabungan"?x.nominal:-x.nominal);
+ const penguji=new Set(setoran.map(s=>s.penguji_nama).filter(Boolean)).size;
+ const aktif=santri.filter(s=>s.status==="aktif").length;
+ const stat=(i,l,v,s,k)=>`<div class="stat"><div class="si ${k||""}">${i}</div><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+ $("content").innerHTML=`
+ <div class="hero"><div class="arab">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</div>
+ <div class="tgl">Admin Pondok · Admin · ${tgl}</div>
+ <div class="heroGrid">
+  <div><span>TOTAL KAS</span><b>${rp(totalKas)}</b></div>
+  <div><span>SYAHRIAH TERKUMPUL</span><b>${rp(totalSyah)}</b></div>
+  <div><span>SALDO SANGU SANTRI</span><b>${rp(saldoSangu)}</b></div>
+ </div></div>
+ <div class="grid">
+  ${stat("👥","TOTAL SANTRI",santri.length,aktif+" aktif")}
+  ${stat("🎓","PENGUJI",penguji,"Tercatat di setoran")}
+  ${stat("🧑‍🎓","SANTRI AKTIF",aktif,(santri.length-aktif)+" diarsipkan")}
+  ${stat("📖","TOTAL SETORAN",setoran.length,"Semua jenis setoran")}
+  ${stat("👛","SALDO SANGU",rp(saldoSangu),sangu.length+" transaksi")}
+  ${stat("🏛️","TOTAL KAS",rp(totalKas),kas.length+" transaksi kas")}
+  ${stat("💵","SYAHRIAH",rp(totalSyah),syahriah.length+" pembayaran")}
+  ${stat("🧾","UTANG / PIUTANG",rp(total(utang,x=>x.nominal)),utang.length+" catatan","kuning")}
+  ${stat("✨","AMALIYAH",amaliyah.length,"Catatan amaliyah & kedisiplinan","kuning")}
+ </div>
+ <div class="card"><h3>Hafalan — Jumlah Setoran per Kelompok Juz</h3>
+ ${[1,2,3].map(g=>{const a=(g-1)*10+1,b=g*10;const n=setoran.filter(s=>s.juz>=a&&s.juz<=b).length;
+  return `<div class="item"><b>Juz ${a}–${b}</b> <span class="pill">${n} setoran</span></div>`}).join("")}
+ </div>`;
+}
+
+function kartuSantriHTML(s){
+ const jml=setoran.filter(r=>r.santri_id===s.id).length;
+ const saldo=total(sangu.filter(x=>x.santri_id===s.id),x=>x.jenis==="titip"||x.jenis==="tabungan"?x.nominal:-x.nominal);
+ return `<div class="kartuSantri" onclick="vDetailSantri('${s.id}')">
+  <div class="avatar">${(s.nama||"?").trim()[0].toUpperCase()}</div>
+  <b>${s.nama}</b> <span class="pill">${s.status}</span>
+  <small>Kelas ${s.kelas||"-"} · Halaqah ${s.halaqah||"-"}</small>
+  <small>📖 ${jml} setoran · 👛 Sangu ${rp(saldo)}</small>
+  <small style="color:#059669;font-weight:700;margin-top:8px">Klik untuk lihat riwayat ›</small></div>`;
+}
+function vDetailSantri(id){
+ const s=santri.find(x=>x.id===id);if(!s)return;
+ $("judulHalaman").textContent=s.nama;
+ const st=setoran.filter(r=>r.santri_id===id);
+ const am=amaliyah.filter(x=>x.santri_id===id);
+ const sg=sangu.filter(x=>x.santri_id===id);
+ const saldo=total(sg,x=>x.jenis==="titip"||x.jenis==="tabungan"?x.nominal:-x.nominal);
+ $("content").innerHTML=`
+ <button class="abu" style="margin:12px 0" onclick="tampil('${waliAktif?"dashboard":"santri"}')">‹ Kembali</button>
+ <div class="hero"><div style="font-size:24px;font-weight:800">${s.nama}</div>
+ <div class="tgl">NIS ${s.nis||"-"} · Kelas ${s.kelas||"-"} · Halaqah ${s.halaqah||"-"} · ${s.status}</div>
+ <div class="heroGrid"><div><span>TOTAL SETORAN</span><b>${st.length}</b></div>
+ <div><span>SALDO SANGU</span><b>${rp(saldo)}</b></div>
+ <div><span>AMALIYAH</span><b>${am.length}</b></div></div></div>
+ <div class="card"><h3>📖 Riwayat Tahfidz</h3><div class="tblWrap"><table>
+ <tr><th>Jenis</th><th>Juz</th><th>Mulai</th><th>Selesai</th><th>Nilai</th><th>Penguji</th></tr>
+ ${st.map(r=>`<tr><td><b>${r.jenis}</b></td><td>${r.juz||"-"}</td><td>${r.surah_mulai||""} ${r.ayat_mulai||""}</td><td>${r.surah_selesai||""} ${r.ayat_selesai||""}</td><td>${r.nilai||"-"}</td><td>${r.penguji_nama||"-"}</td></tr>`).join("")||'<tr><td colspan="6">Belum ada setoran.</td></tr>'}
+ </table></div></div>
+ <div class="card"><h3>✨ Riwayat Amaliyah & Majelis</h3><div class="tblWrap"><table>
+ <tr><th>Tanggal</th><th>Bagian</th><th>Ketertiban</th><th>Poin</th><th>Catatan</th></tr>
+ ${am.map(x=>`<tr><td>${x.tgl||"-"}</td><td>${x.bagian||x.kategori||"-"}</td><td>${(x.items||[]).join(", ")||x.catatan||"-"}</td><td class="${(x.poin||0)>=0?"poinPlus":"poinMinus"}">${x.poin>0?"+":""}${x.poin||0}</td><td>${x.catatan||"-"}</td></tr>`).join("")||'<tr><td colspan="5">Belum ada catatan.</td></tr>'}
+ </table></div></div>
+ <div class="card"><h3>👛 Riwayat Sangu</h3><div class="tblWrap"><table>
+ <tr><th>Tanggal</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th></tr>
+ ${sg.map(x=>`<tr><td>${x.tgl||"-"}</td><td><b>${x.jenis}</b></td><td>${rp(x.nominal)}</td><td>${x.ket||"-"}</td></tr>`).join("")||'<tr><td colspan="4">Belum ada transaksi sangu.</td></tr>'}
+ </table></div></div>`;
+ window.scrollTo(0,0);
+}
+function vSantri(){
+ $("content").innerHTML=`
+ <div class="card"><h3>Tambah Santri</h3>
+ <label>NIS</label><input id="nis"><label>Nama lengkap</label><input id="nama">
+ <label>Kelas</label><input id="kelas"><label>Halaqah</label><input id="halaqah">
+ <button onclick="tambahSantri()">Simpan Santri</button><p id="msg"></p></div>
+ <h3 style="margin:18px 2px 10px">Kartu Santri (${santri.length})</h3>
+ <div class="grid">${santri.map(kartuSantriHTML).join("")||"<p>Belum ada santri.</p>"}</div>`;
+}
+async function tambahSantri(){
+ const nama=$("nama").value.trim();if(!nama){$("msg").className="err";$("msg").textContent="Nama wajib diisi.";return;}
+ const {error}=await sb.from("santri").insert({nis:$("nis").value.trim()||null,nama,kelas:$("kelas").value.trim()||null,halaqah:$("halaqah").value.trim()||null,status:"aktif"});
+ if(error){$("msg").className="err";$("msg").textContent=error.message;return;}
+ await muat();vSantri();
+}
+async function hapusSantri(id){if(!confirm("Hapus santri ini?"))return;await sb.from("santri").delete().eq("id",id);await muat();vSantri();}
+function vTahfidz(){
+ $("content").innerHTML=`
+ <div class="card"><h3>Input Setoran Tahfidz</h3>
+ <label>Santri</label><select id="tSantri">${opsi()}</select>
+ <label>Jenis setoran</label><select id="tJenis"><option value="ziyadah">Ziyadah</option><option value="murajaah">Murajaah</option><option value="tasmi">Tasmi'</option><option value="setoran_seperempat_juz">Setoran ¼ Juz</option><option value="simakan">Simakan</option></select>
+ <label>Penguji</label><input id="tPenguji"><label>Juz</label><input id="tJuz" type="number" min="1" max="30">
+ <label>Surah mulai</label><input id="tSM"><label>Ayat mulai</label><input id="tAM" type="number">
+ <label>Surah selesai</label><input id="tSS"><label>Ayat selesai</label><input id="tAS" type="number">
+ <label>Nilai / hasil</label><input id="tNilai"><label>Catatan</label><textarea id="tCatatan"></textarea>
+ <button onclick="simpanTahfidz()">Simpan Setoran</button><p id="msg"></p></div>
+ <div class="card"><h3>Riwayat Setoran (${setoran.length})</h3>
+ ${setoran.map(r=>`<div class="item"><b>${r.santri?r.santri.nama:"-"}</b> · ${r.jenis}<br><small>Juz ${r.juz||"-"} · ${r.surah_mulai||""} ${r.ayat_mulai||""} – ${r.surah_selesai||""} ${r.ayat_selesai||""} · ${r.nilai||""} · Penguji ${r.penguji_nama||"-"}</small></div>`).join("")||"<p>Belum ada setoran.</p>"}
+ </div>`;
+}
+async function simpanTahfidz(){
+ const {error}=await sb.from("tahfidz_records").insert({santri_id:$("tSantri").value,jenis:$("tJenis").value,penguji_nama:$("tPenguji").value||null,juz:Number($("tJuz").value)||null,surah_mulai:$("tSM").value||null,ayat_mulai:Number($("tAM").value)||null,surah_selesai:$("tSS").value||null,ayat_selesai:Number($("tAS").value)||null,nilai:$("tNilai").value||null,catatan:$("tCatatan").value||null});
+ if(error){$("msg").className="err";$("msg").textContent=error.message;return;}
+ await muat();vTahfidz();
+}
+/* Modul lokal: tampil & berfungsi, dipindah ke Supabase tahap berikutnya */
+function formUang(judul,jenisOpsi,fn){
+ return `<div class="card"><h3>${judul}</h3>
+ <label>Santri</label><select id="fSantri">${opsi()}</select>
+ <label>Jenis</label><select id="fJenis">${jenisOpsi.map(j=>`<option value="${j[0]}">${j[1]}</option>`).join("")}</select>
+ <label>Nominal</label><input id="fNominal" type="number">
+ <label>Keterangan</label><input id="fKet">
+ <button onclick="${fn}()">Simpan</button><p id="msg"></p></div>`;
+}
+function daftarUang(arr,fnHapus){
+ return `<div class="card"><h3>Riwayat (${arr.length})</h3><div class="tblWrap"><table>
+ <tr><th>Tanggal</th><th>Santri</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th><th></th></tr>`+
+ (arr.map((x,i)=>`<tr><td>${x.tgl||"-"}</td><td><b>${namaSantri(x.santri_id)}</b></td><td>${x.jenis}</td><td>${rp(x.nominal)}</td><td>${x.ket||"-"}</td><td><button class="kecil merah" onclick="${fnHapus}(${i})">Hapus</button></td></tr>`).join("")||'<tr><td colspan="6">Belum ada data.</td></tr>')+"</table></div></div>";
+}
+function ambilForm(){return{santri_id:$("fSantri").value,jenis:$("fJenis").value,nominal:Number($("fNominal").value)||0,ket:$("fKet").value,tgl:new Date().toLocaleDateString("id-ID")};}
+function vSangu(){$("content").innerHTML=formUang("Sangu Santri",[["titip","Titipan"],["jajan","Jajan / Ambil"],["tabungan","Tabungan"],["kas","Kas"],["syahriah","Syahriah"]],"simpanSangu")+daftarUang(sangu,"hapusSangu");}
+function simpanSangu(){sangu.unshift(ambilForm());simpan("sangu",sangu);vSangu();}
+function hapusSangu(i){sangu.splice(i,1);simpan("sangu",sangu);vSangu();}
+function vKas(){$("content").innerHTML=formUang("Penampungan Kas",[["masuk","Kas Masuk"],["keluar","Kas Keluar"]],"simpanKas")+daftarUang(kas,"hapusKas");}
+function simpanKas(){kas.unshift(ambilForm());simpan("kas",kas);vKas();}
+function hapusKas(i){kas.splice(i,1);simpan("kas",kas);vKas();}
+function vSyahriah(){$("content").innerHTML=formUang("Syahriah",[["syahriah","Pembayaran Syahriah"]],"simpanSyah")+daftarUang(syahriah,"hapusSyah");}
+function simpanSyah(){syahriah.unshift(ambilForm());simpan("syahriah",syahriah);vSyahriah();}
+function hapusSyah(i){syahriah.splice(i,1);simpan("syahriah",syahriah);vSyahriah();}
+function vUtang(){$("content").innerHTML=formUang("Utang / Piutang",[["utang","Utang"],["piutang","Piutang"]],"simpanUtang")+daftarUang(utang,"hapusUtang");}
+function simpanUtang(){utang.unshift(ambilForm());simpan("utang",utang);vUtang();}
+function hapusUtang(i){utang.splice(i,1);simpan("utang",utang);vUtang();}
+function daftarPoin(bagian,arr){
+ return arr.map((x,i)=>`<div class="barisPoin">
+  <input type="checkbox" class="cekPoin" data-bagian="${bagian}" value="${i}">
+  <span class="nama">${x.nama}</span>
+  <span class="${x.poin>=0?"poinPlus":"poinMinus"}">${x.poin>0?"+":""}${x.poin} poin</span>
+  <button onclick="editPoin('${bagian}',${i})" title="Edit">✏️</button>
+  <button onclick="hapusPoin('${bagian}',${i})" title="Hapus">🗑️</button></div>`).join("");
+}
+function arrPoin(bagian){return bagian==="majelis"?poinMajelis:poinAmaliyah;}
+function simpanPoin(){simpan("poinAmaliyah",poinAmaliyah);simpan("poinMajelis",poinMajelis);}
+function tambahPoin(bagian){
+ const nama=prompt("Nama ketertiban baru:");if(!nama)return;
+ const poin=Number(prompt("Poinnya berapa? Isi minus untuk pengurangan, contoh -2. Isi biasa untuk penambahan, contoh 5.","5"));
+ if(isNaN(poin))return;
+ arrPoin(bagian).push({nama,poin});simpanPoin();vAmaliyah();
+}
+function editPoin(bagian,i){
+ const x=arrPoin(bagian)[i];
+ const nama=prompt("Edit nama ketertiban:",x.nama);if(nama===null)return;
+ const poin=Number(prompt("Edit poin (minus = pengurangan):",x.poin));if(isNaN(poin))return;
+ x.nama=nama;x.poin=poin;simpanPoin();vAmaliyah();
+}
+function hapusPoin(bagian,i){if(!confirm("Hapus ketertiban ini?"))return;arrPoin(bagian).splice(i,1);simpanPoin();vAmaliyah();}
+function vAmaliyah(){
+ $("content").innerHTML=`
+ <div class="card"><h3>✨ Amaliyah & Majelis — Poin Ketertiban</h3>
+ <label>Santri</label><select id="aSantri">${opsi()}</select>
+ <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><h3 style="flex:1;margin:0">Amaliyah</h3>
+ <button class="btnTambah" onclick="tambahPoin('amaliyah')" title="Tambah ketertiban amaliyah">+</button></div>
+ ${daftarPoin("amaliyah",poinAmaliyah)}
+ <div style="display:flex;align-items:center;gap:10px;margin-top:18px"><h3 style="flex:1;margin:0">Majelis</h3>
+ <button class="btnTambah" onclick="tambahPoin('majelis')" title="Tambah ketertiban majelis">+</button></div>
+ ${daftarPoin("majelis",poinMajelis)}
+ <label style="margin-top:14px;display:block">Catatan tambahan</label><textarea id="aCatatan"></textarea>
+ <button onclick="simpanAmaliyah()">Simpan Poin</button><p id="msg"></p></div>
+ <div class="card"><h3>Riwayat Amaliyah & Majelis (${amaliyah.length})</h3><div class="tblWrap"><table>
+ <tr><th>Tanggal</th><th>Santri</th><th>Bagian</th><th>Ketertiban yang dicentang</th><th>Total Poin</th><th>Catatan</th><th></th></tr>
+ ${amaliyah.map((x,i)=>`<tr><td>${x.tgl||"-"}</td><td><b>${namaSantri(x.santri_id)}</b></td><td>${x.bagian||x.kategori||"-"}</td><td>${(x.items||[]).join(", ")||"-"}</td><td class="${(x.poin||0)>=0?"poinPlus":"poinMinus"}">${x.poin>0?"+":""}${x.poin||0}</td><td>${x.catatan||"-"}</td><td><button class="kecil merah" onclick="hapusAmaliyah(${i})">Hapus</button></td></tr>`).join("")||'<tr><td colspan="7">Belum ada data.</td></tr>'}
+ </table></div></div>`;
+}
+function simpanAmaliyah(){
+ const cek=[...document.querySelectorAll(".cekPoin:checked")];
+ if(!cek.length){$("msg").className="err";$("msg").textContent="Centang minimal satu ketertiban dulu.";return;}
+ ["amaliyah","majelis"].forEach(bagian=>{
+  const dipilih=cek.filter(c=>c.dataset.bagian===bagian).map(c=>arrPoin(bagian)[Number(c.value)]);
+  if(!dipilih.length)return;
+  amaliyah.unshift({santri_id:$("aSantri").value,bagian:bagian==="majelis"?"Majelis":"Amaliyah",
+   items:dipilih.map(x=>x.nama+" ("+(x.poin>0?"+":"")+x.poin+")"),
+   poin:dipilih.reduce((a,x)=>a+x.poin,0),
+   catatan:$("aCatatan").value,tgl:new Date().toLocaleDateString("id-ID")});
+ });
+ simpan("amaliyah",amaliyah);vAmaliyah();
+}
+function hapusAmaliyah(i){amaliyah.splice(i,1);simpan("amaliyah",amaliyah);vAmaliyah();}
+function vKodeWali(){
+ $("content").innerHTML=`<div class="card"><h3>Buat Kode Wali</h3>
+ <label>Nama Wali</label><input id="wNama" placeholder="Contoh: Wali Muqaffi">
+ <label>Santri terhubung (boleh pilih beberapa, untuk kakak-adik)</label>${santri.map(x=>`<label class="cekSantri"><input type="checkbox" class="wCek" value="${x.id}"> ${x.nama} <small>Kelas ${x.kelas||"-"}</small></label>`).join("")}
+ <button onclick="buatKodeWali()">Buat Kode</button><p id="msg"></p></div>
+ <div class="card"><h3>Daftar Kode Wali (${kodewali.length})</h3>
+ ${kodewali.map((x,i)=>`<div class="item"><b>${x.nama}</b> · <span class="pill">${x.kode}</span><br><small>Santri: ${idAnakWali(x).map(namaSantri).join(", ")}</small><br><button class="kecil merah" onclick="hapusKodeWali(${i})">Hapus</button></div>`).join("")||"<p>Belum ada kode wali.</p>"}
+ </div>`;
+}
+function buatKodeWali(){
+ const ids=[...document.querySelectorAll(".wCek:checked")].map(c=>c.value);
+ if(!ids.length){$("msg").className="err";$("msg").textContent="Pilih minimal satu santri dulu.";return;}
+ const kode="ALI-"+Math.floor(100000+Math.random()*900000);
+ kodewali.unshift({nama:$("wNama").value||"Wali",santri_ids:ids,santri_id:ids[0],kode});
+ simpan("kodewali",kodewali);vKodeWali();
+}
+function hapusKodeWali(i){kodewali.splice(i,1);simpan("kodewali",kodewali);vKodeWali();}
+function vRekap(){
+ $("content").innerHTML=`<div class="card"><h3>Rekap</h3>
+ <div class="item">Total santri <b>${santri.length}</b></div>
+ <div class="item">Total setoran <b>${setoran.length}</b></div>
+ <div class="item">Saldo sangu <b>${rp(total(sangu,x=>x.jenis==="titip"||x.jenis==="tabungan"?x.nominal:-x.nominal))}</b></div>
+ <div class="item">Total kas <b>${rp(total(kas,x=>x.jenis==="masuk"?x.nominal:-x.nominal))}</b></div>
+ <div class="item">Syahriah terkumpul <b>${rp(total(syahriah,x=>x.nominal))}</b></div>
+ <div class="item">Utang/piutang <b>${rp(total(utang,x=>x.nominal))}</b></div></div>`;
+}
+function vNotif(){
+ $("content").innerHTML=`<div class="card"><h3>Notifikasi</h3>
+ <p>Notifikasi pop-up OneSignal per wali disambungkan tahap berikutnya. Riwayat pemberitahuan tampil di sini.</p>
+ ${notif.map(n=>`<div class="item"><b>${n.judul}</b><br><small>${n.isi}</small></div>`).join("")||"<p>Belum ada notifikasi.</p>"}
+ </div>`;
+}
+function vLaporan(){
+ $("content").innerHTML=`<div class="card"><h3>Laporan</h3><p>Unduh rekap dalam bentuk CSV.</p>
+ <button onclick="unduhCSV()">Unduh Laporan CSV</button></div>`;
+}
+function unduhCSV(){
+ let csv="Nama,Kelas,Halaqah,Status\n"+santri.map(s=>[s.nama,s.kelas||"",s.halaqah||"",s.status].join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="laporan-santri.csv";a.click();
+}
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session)masukApp();})();
+</script></body></html>
